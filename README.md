@@ -1,19 +1,21 @@
-# SwiftSearch: A Local-First Musicology RAG Engine
+# SwiftSearch: A Local-First Taylor Swift Lyric Intelligence Engine
 
-SwiftSearch is an end-to-end Retrieval-Augmented Generation (RAG) application designed for the semantic exploration of Taylor Swift’s discography. Built with a focus on privacy and efficiency, the system runs entirely offline using quantized Large Language Models and local vector indexing.
+SwiftSearch is an offline lyric intelligence app for Taylor Swift’s discography. It combines exact lyric lookup, typo-tolerant search, album and corpus statistics, word/phrase frequency analysis, and semantic Retrieval-Augmented Generation (RAG) for thematic questions. The system runs entirely offline using a local LLM and local vector indexing.
 
 ## 🚀 Key Technical Features
 *   **Local-First Architecture:** Zero API dependency. Powered by **Ollama** (`qwen2.5:3b`) and local vector embeddings.
 *   **Data Pipeline Engineering:** Implemented a robust cleaning pipeline using Regex to neutralize scraping artifacts, paired with **Metadata-Enriched Chunking** to improve retrieval relevance.
 *   **Performance Optimized:** Developed using `uv` for high-speed dependency management and strict environment isolation.
 *   **Advanced Retrieval:** Utilizes `ChromaDB` for persistent storage with support for Maximal Marginal Relevance (MMR) to ensure diverse and accurate lyrical retrieval.
+*   **Lyric Intelligence Layer:** Adds exact phrase search, fuzzy typo correction, album-wise aggregation, word/phrase frequency analysis, and corpus statistics for factual lyric questions.
 
 ## 🏗️ System Architecture
-The application follows a standard RAG design pattern:
+The application uses a routed query pipeline:
 1.  **Ingestion:** Raw lyrical text files undergo regex-based normalization, followed by chunking where album and track metadata are injected directly into the content for better vector alignment.
 2.  **Indexing:** Context-enriched stanzas are vectorized using `all-MiniLM-L6-v2` and indexed in a local `ChromaDB` instance.
-3.  **Retrieval:** LangChain orchestrates context-aware retrieval, fetching relevant stanzas based on user intent.
-4.  **Generation:** The local LLM synthesizes retrieved chunks to provide grounded, citation-backed answers.
+3.  **Routing:** Questions are classified into exact lyric lookup, frequency analysis, album dashboards, corpus stats, or semantic interpretation.
+4.  **Deterministic Tools:** Exact mentions, typo-tolerant matches, counts, longest-song queries, and album-level summaries are answered from direct corpus analysis instead of embeddings alone.
+5.  **RAG Fallback:** The local LLM synthesizes retrieved chunks to provide grounded, citation-backed answers for thematic and interpretive questions.
 
 ## 🛠️ Tech Stack
 *   **Language:** Python 3.12

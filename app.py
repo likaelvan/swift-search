@@ -6,6 +6,7 @@ from langchain_ollama import ChatOllama
 from langchain_classic.chains import create_retrieval_chain
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.prompts import ChatPromptTemplate
+from lyric_intelligence import LyricIntelligence
 
 # Suppress minor version/library warnings for a clean interface
 warnings.filterwarnings("ignore")
@@ -64,9 +65,11 @@ def setup_rag_pipeline():
     return rag_chain
 
 def chat_loop(rag_chain):
+    expert = LyricIntelligence()
+
     print("\n" + "="*50)
-    print("✨ SwiftSearch Engine is Online (Qwen 2.5:3B) ✨")
-    print("Ask complex questions about lyrics, themes, and album connections.")
+    print("SwiftSearch is online.")
+    print("Ask for exact lyric mentions, word/phrase frequency, album dashboards, or thematic questions.")
     print("Type 'exit' or 'quit' to terminate the session.")
     print("="*50 + "\n")
 
@@ -80,23 +83,21 @@ def chat_loop(rag_chain):
         if not query.strip():
             continue
             
-        print("\nSearching database and running inference on CPU...\n")
-        
-        # Invoke the RAG pipeline
-        response = rag_chain.invoke({"input": query})
-        
-        # Print Qwen's answer
-        print("🤖 Answer:")
+        print("\nSearching lyrics...\n")
+
+        response = expert.answer(query, rag_chain=rag_chain)
+
+        print("Answer:")
         print(response["answer"])
-        
-        # Print the source stanzas used to prevent AI hallucinations
-        print("\n📑 Grounded Sources Used:")
-        seen_sources = set()
-        for doc in response["context"]:
-            source_info = doc.metadata.get('source', 'Unknown Source')
-            if source_info not in seen_sources:
-                print(f"- {source_info}")
-                seen_sources.add(source_info)
+
+        if response.get("route") == "semantic":
+            print("\nSources used:")
+            seen_sources = set()
+            for doc in response.get("sources", []):
+                source_info = doc.metadata.get("source", "Unknown Source")
+                if source_info not in seen_sources:
+                    print(f"- {source_info}")
+                    seen_sources.add(source_info)
 
 if __name__ == "__main__":
     chain = setup_rag_pipeline()
